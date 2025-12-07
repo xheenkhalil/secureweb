@@ -1,0 +1,709 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SecureWeb | Command Center</title>
+    
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@400;500;700&family=Rajdhani:wght@400;500;600;700&display=swap" rel="stylesheet">
+    
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Rajdhani', 'sans-serif'],
+                        display: ['Oswald', 'sans-serif'],
+                    },
+                    colors: {
+                        cyber: {
+                            bg: '#030305',
+                            panel: '#0a0a0f',
+                            red: '#ff003c',
+                            blue: '#00f3ff',
+                            green: '#00ff41',
+                            purple: '#bc13fe',
+                            amber: '#ffb300'
+                        }
+                    },
+                    backgroundImage: {
+                        'gradient-radial': 'radial-gradient(var(--tw-gradient-stops))',
+                    },
+                    animation: {
+                        'spin-slow': 'spin 12s linear infinite',
+                        'spin-reverse-slow': 'spin-reverse 15s linear infinite',
+                        'breathe': 'breathe 4s ease-in-out infinite',
+                        'float': 'float 6s ease-in-out infinite',
+                        'scan': 'scan 4s linear infinite',
+                        'flow': 'flow 1.5s linear infinite',
+                        'pulse-slow': 'pulse 3s cubic-bezier(0.4, 0, 0.6, 1) infinite',
+                    },
+                    keyframes: {
+                        'spin-reverse': {
+                            '0%': { transform: 'rotate(0deg)' },
+                            '100%': { transform: 'rotate(-360deg)' },
+                        },
+                        'breathe': {
+                            '0%, 100%': { transform: 'scale(1)', opacity: '0.9', boxShadow: '0 0 30px rgba(255,0,60,0.4)' },
+                            '50%': { transform: 'scale(1.05)', opacity: '1', boxShadow: '0 0 60px rgba(255,0,60,0.7)' },
+                        },
+                        'float': {
+                            '0%, 100%': { transform: 'translateY(0)' },
+                            '50%': { transform: 'translateY(-10px)' },
+                        },
+                        'scan': {
+                            '0%': { backgroundPosition: '0% 0%' },
+                            '100%': { backgroundPosition: '0% 100%' },
+                        },
+                        'flow': {
+                            '0%': { strokeDashoffset: '20' },
+                            '100%': { strokeDashoffset: '0' },
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body {
+            background-color: #030305;
+            overflow-x: hidden;
+        }
+        
+        .neon-text {
+            text-shadow: 0 0 10px rgba(255, 0, 60, 0.5), 0 0 20px rgba(255, 0, 60, 0.3);
+        }
+
+        .glass-panel {
+            background: rgba(10, 10, 15, 0.85);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            box-shadow: 0 4px 30px rgba(0, 0, 0, 0.5);
+        }
+
+        /* Grid Background */
+        .bg-cyber-grid {
+            background-size: 50px 50px;
+            background-image: 
+                linear-gradient(to right, rgba(255, 255, 255, 0.02) 1px, transparent 1px),
+                linear-gradient(to bottom, rgba(255, 255, 255, 0.02) 1px, transparent 1px);
+            mask-image: radial-gradient(circle at center, black 40%, transparent 100%);
+        }
+
+        /* Gauge Styles */
+        .gauge-track { stroke: #111827; }
+        .gauge-value { transition: stroke-dashoffset 1.5s ease-out; }
+
+        /* Connection Lines - Thick & Broken & Alive */
+        .connection-line {
+            stroke-dasharray: 8 4; /* Thick broken lines */
+            animation: flow 1.5s linear infinite; /* Active Flow */
+        }
+
+        /* Custom Dropdown Animation */
+        .group:hover .mega-menu {
+            display: grid;
+            animation: fadeIn 0.3s ease-out forwards;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .animate-fadeIn {
+            animation: fadeIn 0.8s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+        }
+
+        /* Glitch Effect */
+        .glitch-border {
+            position: relative;
+        }
+        .glitch-border::before, .glitch-border::after {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; right: 0; bottom: 0;
+            border: 1px solid #00ff41;
+            opacity: 0;
+            z-index: -1;
+        }
+        .glitch-border:hover::before {
+            animation: glitch-anim-1 0.3s infinite linear alternate-reverse;
+            opacity: 0.5;
+        }
+        .glitch-border:hover::after {
+            animation: glitch-anim-2 0.3s infinite linear alternate-reverse;
+            opacity: 0.5;
+        }
+        @keyframes glitch-anim-1 {
+            0% { clip-path: inset(20% 0 80% 0); transform: translate(-2px, 0); }
+            100% { clip-path: inset(60% 0 10% 0); transform: translate(2px, 0); }
+        }
+        @keyframes glitch-anim-2 {
+            0% { clip-path: inset(10% 0 50% 0); transform: translate(2px, 0); }
+            100% { clip-path: inset(40% 0 20% 0); transform: translate(-2px, 0); }
+        }
+
+        /* Ticker Animation */
+        @keyframes scroll-left {
+            0% { transform: translateX(100%); }
+            100% { transform: translateX(-100%); }
+        }
+        .ticker-wrap { overflow: hidden; white-space: nowrap; }
+        .ticker-content { display: inline-block; animation: scroll-left 20s linear infinite; }
+
+        /* Biometric Scan */
+        .scan-line {
+            height: 2px;
+            background: #00ff41;
+            box-shadow: 0 0 10px #00ff41;
+            animation: scan-vertical 3s ease-in-out infinite;
+        }
+        @keyframes scan-vertical {
+            0%, 100% { top: 0%; opacity: 0; }
+            10% { opacity: 1; }
+            90% { opacity: 1; }
+            50% { top: 100%; }
+        }
+
+        /* Hex Grid */
+        .hex-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 4px;
+        }
+        .hex-item {
+            width: 30px;
+            height: 34px;
+            background-color: rgba(255, 255, 255, 0.05);
+            clip-path: polygon(50% 0%, 100% 25%, 100% 75%, 50% 100%, 0% 75%, 0% 25%);
+            transition: all 0.3s ease;
+        }
+        .hex-item:hover { background-color: rgba(0, 243, 255, 0.3); }
+        .hex-item.active { animation: hex-pulse 2s infinite; }
+        @keyframes hex-pulse {
+            0%, 100% { background-color: rgba(255, 255, 255, 0.05); }
+            50% { background-color: rgba(255, 0, 60, 0.4); }
+        }
+    </style>
+</head>
+<body class="text-gray-300 min-h-screen flex flex-col selection:bg-cyber-red selection:text-white relative">
+
+    <canvas id="matrix-bg" class="fixed inset-0 w-full h-full pointer-events-none z-0 opacity-25"></canvas>
+    <div class="fixed inset-0 bg-cyber-grid pointer-events-none z-0"></div>
+
+    <nav class="w-full glass-panel fixed top-0 z-50 border-b border-white/5">
+        <div class="container mx-auto px-4 h-16 flex justify-between items-center relative">
+            
+            <div class="flex items-center gap-2">
+                <i class="fas fa-shield-alt text-cyber-red text-xl animate-pulse"></i>
+                <span class="font-display font-bold tracking-wider text-white">SECURE<span class="text-cyber-red">WEB</span></span>
+            </div>
+            
+            <button id="mobile-menu-btn" class="md:hidden text-cyber-red text-xl focus:outline-none transition-transform duration-300">
+                <i class="fas fa-bars"></i>
+            </button>
+
+            <div class="hidden md:flex items-center gap-8 text-xs uppercase tracking-widest font-semibold text-gray-400">
+                
+                <div class="group relative py-6">
+                    <button class="flex items-center gap-1 hover:text-cyber-red transition-colors">
+                        Threats <i class="fas fa-chevron-down text-[10px]"></i>
+                    </button>
+                    <div class="mega-menu hidden absolute top-full -left-10 w-[400px] glass-panel rounded-b-lg border-t-2 border-t-cyber-red p-4 grid-cols-1 gap-2 z-50">
+                        <a href="#" class="flex items-start gap-3 p-3 hover:bg-white/5 rounded transition-all group/item">
+                            <div class="w-8 h-8 rounded bg-cyber-red/10 flex items-center justify-center text-cyber-red group-hover/item:bg-cyber-red group-hover/item:text-black transition-colors">
+                                <i class="fas fa-satellite-dish"></i>
+                            </div>
+                            <div>
+                                <h6 class="text-white font-bold text-xs mb-1">Live Global Feed</h6>
+                                <p class="text-[10px] text-gray-500 normal-case tracking-normal">Real-time attack vectors visualizer.</p>
+                            </div>
+                        </a>
+                        <a href="#" class="flex items-start gap-3 p-3 hover:bg-white/5 rounded transition-all group/item">
+                            <div class="w-8 h-8 rounded bg-cyber-red/10 flex items-center justify-center text-cyber-red group-hover/item:bg-cyber-red group-hover/item:text-black transition-colors">
+                                <i class="fas fa-biohazard"></i>
+                            </div>
+                            <div>
+                                <h6 class="text-white font-bold text-xs mb-1">Malware Analysis</h6>
+                                <p class="text-[10px] text-gray-500 normal-case tracking-normal">Heuristic scanning engine results.</p>
+                            </div>
+                        </a>
+                        <a href="#" class="flex items-start gap-3 p-3 hover:bg-white/5 rounded transition-all group/item">
+                            <div class="w-8 h-8 rounded bg-cyber-red/10 flex items-center justify-center text-cyber-red group-hover/item:bg-cyber-red group-hover/item:text-black transition-colors">
+                                <i class="fas fa-network-wired"></i>
+                            </div>
+                            <div>
+                                <h6 class="text-white font-bold text-xs mb-1">DDoS Mitigation</h6>
+                                <p class="text-[10px] text-gray-500 normal-case tracking-normal">Layer 7 traffic scrubbing logs.</p>
+                            </div>
+                        </a>
+                    </div>
+                </div>
+
+                <div class="group relative py-6">
+                    <button class="flex items-center gap-1 hover:text-cyber-red transition-colors">
+                        Dark Web <i class="fas fa-chevron-down text-[10px]"></i>
+                    </button>
+                    <div class="mega-menu hidden absolute top-full -left-10 w-[400px] glass-panel rounded-b-lg border-t-2 border-t-cyber-purple p-4 grid-cols-1 gap-2 z-50">
+                        <a href="#" class="flex items-start gap-3 p-3 hover:bg-white/5 rounded transition-all group/item">
+                            <div class="w-8 h-8 rounded bg-cyber-purple/10 flex items-center justify-center text-cyber-purple group-hover/item:bg-cyber-purple group-hover/item:text-white transition-colors">
+                                <i class="fas fa-mask"></i>
+                            </div>
+                            <div>
+                                <h6 class="text-white font-bold text-xs mb-1">Marketplace Intel</h6>
+                                <p class="text-[10px] text-gray-500 normal-case tracking-normal">Track illicit trading of assets.</p>
+                            </div>
+                        </a>
+                        <a href="#" class="flex items-start gap-3 p-3 hover:bg-white/5 rounded transition-all group/item">
+                            <div class="w-8 h-8 rounded bg-cyber-purple/10 flex items-center justify-center text-cyber-purple group-hover/item:bg-cyber-purple group-hover/item:text-white transition-colors">
+                                <i class="fas fa-key"></i>
+                            </div>
+                            <div>
+                                <h6 class="text-white font-bold text-xs mb-1">Credential Leaks</h6>
+                                <p class="text-[10px] text-gray-500 normal-case tracking-normal">Database dump monitoring.</p>
+                            </div>
+                        </a>
+                    </div>
+                </div>
+
+                <a href="#" class="hover:text-cyber-red transition-colors">Pricing</a>
+                <a href="#" class="hover:text-cyber-red transition-colors">Roadmap</a>
+                
+                <button class="px-4 py-1.5 border border-cyber-red/50 text-cyber-red rounded hover:bg-cyber-red hover:text-white transition-all ml-4">
+                    System Status
+                </button>
+
+                <div class="hidden lg:flex items-center w-64 h-8 bg-black/40 border border-cyber-red/30 rounded overflow-hidden relative ml-2">
+                    <div class="ticker-wrap w-full">
+                        <div class="ticker-content text-[10px] font-mono text-cyber-red font-bold tracking-wider pt-1">
+                            ⚠ THREAT BLOCKED: 192.168.0.44 [DDoS] /// ⚠ MALWARE: Trojan.Win32 /// ⚠ PORT SCAN: 443 /// SYSTEM SECURE
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div id="mobile-menu" class="hidden md:hidden absolute top-16 left-0 w-full glass-panel border-b border-gray-800 flex-col animate-fadeIn">
+            <a href="#" class="block px-6 py-4 border-b border-gray-800 hover:text-cyber-red hover:bg-white/5 transition-colors text-sm uppercase tracking-widest">
+                <i class="fas fa-satellite-dish w-6"></i> Threats
+            </a>
+            <a href="#" class="block px-6 py-4 border-b border-gray-800 hover:text-cyber-red hover:bg-white/5 transition-colors text-sm uppercase tracking-widest">
+                <i class="fas fa-mask w-6"></i> Dark Web
+            </a>
+            <a href="#" class="block px-6 py-4 border-b border-gray-800 hover:text-cyber-red hover:bg-white/5 transition-colors text-sm uppercase tracking-widest">
+                <i class="fas fa-tags w-6"></i> Pricing
+            </a>
+            <a href="#" class="block px-6 py-4 border-b border-gray-800 hover:text-cyber-red hover:bg-white/5 transition-colors text-sm uppercase tracking-widest">
+                <i class="fas fa-map-signs w-6"></i> Roadmap
+            </a>
+            <div class="p-4">
+                <button class="w-full py-3 bg-cyber-red/10 border border-cyber-red text-cyber-red rounded hover:bg-cyber-red hover:text-white transition-all uppercase text-xs tracking-widest font-bold">
+                    System Status
+                </button>
+            </div>
+        </div>
+    </nav>
+
+    <main class="relative z-10 pt-28 pb-20 container mx-auto px-4 flex flex-col gap-10">
+        
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-8 w-full items-center mb-8">
+            
+            <!-- Left Flank: Biometric Scanner -->
+            <div class="hidden lg:flex flex-col items-center justify-center h-full opacity-0 animate-fadeIn" style="animation-delay: 0.2s;">
+                <div class="relative w-full max-w-[280px] h-72 border border-cyber-green/30 rounded-lg bg-black/40 backdrop-blur-md p-6 flex flex-col items-center group hover:border-cyber-green/80 transition-all duration-300 shadow-[0_0_20px_rgba(0,255,65,0.1)] hover:shadow-[0_0_40px_rgba(0,255,65,0.2)]">
+                    <!-- Corner Accents -->
+                    <div class="absolute top-0 left-0 w-4 h-4 border-t-2 border-l-2 border-cyber-green"></div>
+                    <div class="absolute top-0 right-0 w-4 h-4 border-t-2 border-r-2 border-cyber-green"></div>
+                    <div class="absolute bottom-0 left-0 w-4 h-4 border-b-2 border-l-2 border-cyber-green"></div>
+                    <div class="absolute bottom-0 right-0 w-4 h-4 border-b-2 border-r-2 border-cyber-green"></div>
+                    
+                    <h3 class="text-cyber-green font-display text-lg tracking-widest mb-6 flex items-center gap-2">
+                        <i class="fas fa-fingerprint animate-pulse"></i> ACCESS CONTROL
+                    </h3>
+                    
+                    <div class="relative w-40 h-40 flex items-center justify-center border border-cyber-green/20 rounded-full bg-cyber-green/5 overflow-hidden">
+                        <i class="fas fa-hand-paper text-7xl text-cyber-green/30 group-hover:text-cyber-green/60 transition-colors duration-500"></i>
+                        <div class="absolute w-full h-1 bg-cyber-green shadow-[0_0_15px_#00ff41] animate-scan top-0"></div>
+                        
+                        <!-- Grid Overlay -->
+                        <div class="absolute inset-0 bg-[linear-gradient(rgba(0,255,65,0.1)_1px,transparent_1px),linear-gradient(90deg,rgba(0,255,65,0.1)_1px,transparent_1px)] bg-[size:20px_20px]"></div>
+                    </div>
+                    
+                    <div class="mt-6 w-full space-y-2">
+                        <div class="flex justify-between text-[10px] text-cyber-green font-mono uppercase">
+                            <span>Identity</span>
+                            <span id="bio-status" class="animate-pulse">Scanning...</span>
+                        </div>
+                        <div class="w-full h-1.5 bg-gray-800 rounded-full overflow-hidden">
+                            <div id="bio-bar" class="h-full bg-cyber-green w-0 transition-all duration-1000 ease-out"></div>
+                        </div>
+                        <div class="flex justify-between text-[9px] text-gray-500 font-mono">
+                            <span>SEC-LEVEL: 5</span>
+                            <span>ID: <span class="text-white">UNAUTHORIZED</span></span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Center: Main Orb & Title -->
+            <div class="flex flex-col items-center w-full transform hover:scale-105 transition-transform duration-500">
+                <div class="text-center mb-8 relative">
+                    <h1 class="font-display text-6xl md:text-8xl font-bold text-white tracking-tight mb-2 drop-shadow-[0_0_15px_rgba(255,0,60,0.5)]">
+                        SECURE<span class="text-transparent bg-clip-text bg-gradient-to-r from-cyber-red to-purple-600 neon-text">WEB</span>
+                    </h1>
+                    <div class="inline-block relative">
+                        <div class="absolute -inset-1 bg-cyber-red/20 blur-xl rounded-full animate-pulse"></div>
+                        <p class="relative font-sans text-lg md:text-xl text-cyber-blue tracking-[0.3em] uppercase border-y border-cyber-blue/30 py-1 px-8 bg-black/30 backdrop-blur-sm">
+                            Immutable Defense Protocols
+                        </p>
+                    </div>
+                </div>
+
+                <div class="relative w-[280px] h-[280px] md:w-[380px] md:h-[380px] flex items-center justify-center mb-8">
+                    <div class="absolute w-full h-full border border-gray-700/50 rounded-full animate-spin-slow border-t-cyber-red border-r-transparent shadow-[0_0_30px_rgba(255,0,60,0.3)]"></div>
+                    <div class="absolute w-[85%] h-[85%] border-2 border-dashed border-gray-600/30 rounded-full animate-spin-reverse-slow"></div>
+                    <div class="absolute w-[70%] h-[70%] border border-cyber-red/20 rounded-full animate-pulse"></div>
+                    
+                    <div class="relative w-32 h-32 md:w-48 md:h-48 bg-gradient-to-b from-cyber-red/20 to-black rounded-full animate-breathe flex flex-col items-center justify-center z-10 border-2 border-cyber-red/50 backdrop-blur-md shadow-[0_0_50px_rgba(255,0,60,0.4)]">
+                        <i class="fas fa-shield-virus text-5xl md:text-6xl text-white mb-2 drop-shadow-lg"></i>
+                        <span class="text-xs uppercase tracking-[0.2em] text-white font-bold">Protected</span>
+                        <div class="absolute inset-0 rounded-full border border-white/10 animate-ping opacity-20"></div>
+                    </div>
+                    <div class="absolute -bottom-12 left-1/2 w-[1px] h-12 bg-gradient-to-b from-cyber-red to-transparent"></div>
+                </div>
+            </div>
+
+            <!-- Right Flank: Hex Shield -->
+            <div class="hidden lg:flex flex-col items-center justify-center h-full opacity-0 animate-fadeIn" style="animation-delay: 0.6s;">
+                <div class="relative w-full max-w-[280px] h-72 border border-cyber-blue/30 rounded-lg bg-black/40 backdrop-blur-md p-6 flex flex-col items-center group hover:border-cyber-blue/80 transition-all duration-300 shadow-[0_0_20px_rgba(0,243,255,0.1)] hover:shadow-[0_0_40px_rgba(0,243,255,0.2)]">
+                    <!-- Corner Accents -->
+                    <div class="absolute top-0 left-0 w-4 h-4 border-t-2 border-l-2 border-cyber-blue"></div>
+                    <div class="absolute top-0 right-0 w-4 h-4 border-t-2 border-r-2 border-cyber-blue"></div>
+                    <div class="absolute bottom-0 left-0 w-4 h-4 border-b-2 border-l-2 border-cyber-blue"></div>
+                    <div class="absolute bottom-0 right-0 w-4 h-4 border-b-2 border-r-2 border-cyber-blue"></div>
+
+                    <h3 class="text-cyber-blue font-display text-lg tracking-widest mb-6 flex items-center gap-2">
+                        <i class="fas fa-network-wired animate-pulse"></i> PERIMETER
+                    </h3>
+
+                    <div class="hex-grid transform scale-110 mb-4" id="hex-grid-container">
+                        <!-- Hex items will be animated by JS -->
+                        <div class="hex-item"></div><div class="hex-item active"></div><div class="hex-item"></div><div class="hex-item"></div>
+                        <div class="hex-item"></div><div class="hex-item"></div><div class="hex-item active"></div><div class="hex-item"></div>
+                        <div class="hex-item active"></div><div class="hex-item"></div><div class="hex-item"></div><div class="hex-item"></div>
+                    </div>
+
+                    <div class="mt-auto w-full text-center space-y-2">
+                        <div class="flex items-center justify-center gap-2">
+                            <div class="w-2 h-2 bg-cyber-blue rounded-full animate-pulse"></div>
+                            <span class="text-[10px] text-cyber-blue font-mono tracking-[0.2em] font-bold">FIREWALL ACTIVE</span>
+                        </div>
+                        <div class="text-[9px] text-gray-500 font-mono">PACKETS SCRUBBED: <span class="text-white" id="packet-count">8,492</span></div>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 w-full">
+
+            <div class="lg:col-span-7">
+                <div class="grid grid-cols-2 gap-4">
+                    
+                    <div class="glass-panel p-4 rounded-lg flex flex-col items-center justify-center relative overflow-hidden group hover:border-cyber-red/50 transition-colors">
+                        <div class="absolute top-2 right-3 text-cyber-red animate-pulse"><i class="fas fa-exclamation-triangle"></i></div>
+                        <div class="relative w-20 h-20 md:w-24 md:h-24 flex items-center justify-center mb-2">
+                             <svg class="w-full h-full -rotate-90 absolute inset-0" viewBox="0 0 100 100">
+                                <circle cx="50" cy="50" r="46" stroke="#333" stroke-width="1" fill="none" stroke-dasharray="4 4" opacity="0.5" />
+                                <circle cx="50" cy="50" r="40" stroke="#111827" stroke-width="8" fill="none" />
+                                <circle cx="50" cy="50" r="40" stroke="#ff003c" stroke-width="8" fill="none" stroke-dasharray="251.2" stroke-dashoffset="50" class="gauge-value drop-shadow-[0_0_8px_rgba(255,0,60,0.6)]" stroke-linecap="round" />
+                            </svg>
+                            <i class="fas fa-biohazard text-cyber-red text-xl z-10"></i>
+                        </div>
+                        <h3 class="text-lg md:text-xl font-display font-bold text-white">CRITICAL</h3>
+                        <p class="text-[10px] md:text-xs text-cyber-red font-mono tracking-wider">THREAT LEVEL</p>
+                    </div>
+
+                    <div class="glass-panel p-4 rounded-lg flex flex-col items-center justify-center relative overflow-hidden group hover:border-cyber-blue/50 transition-colors">
+                        <div class="absolute top-2 right-3 text-cyber-blue"><i class="fas fa-bolt"></i></div>
+                         <div class="relative w-20 h-20 md:w-24 md:h-24 flex items-center justify-center mb-2">
+                             <svg class="w-full h-full -rotate-90 absolute inset-0" viewBox="0 0 100 100">
+                                <circle cx="50" cy="50" r="46" stroke="#333" stroke-width="1" fill="none" stroke-dasharray="4 4" opacity="0.5" />
+                                <circle cx="50" cy="50" r="40" stroke="#111827" stroke-width="8" fill="none" />
+                                <circle cx="50" cy="50" r="40" stroke="#00f3ff" stroke-width="8" fill="none" stroke-dasharray="251.2" stroke-dashoffset="10" class="gauge-value drop-shadow-[0_0_8px_rgba(0,243,255,0.6)]" stroke-linecap="round" />
+                            </svg>
+                            <i class="fas fa-server text-cyber-blue text-xl z-10"></i>
+                        </div>
+                        <h3 class="text-lg md:text-xl font-display font-bold text-white">99.9%</h3>
+                        <p class="text-[10px] md:text-xs text-cyber-blue font-mono tracking-wider">SYS UPTIME</p>
+                    </div>
+
+                    <div class="glass-panel p-4 rounded-lg flex flex-col items-center justify-center relative overflow-hidden group hover:border-cyber-purple/50 transition-colors">
+                        <div class="absolute top-2 right-3 text-cyber-purple"><i class="fas fa-lock"></i></div>
+                         <div class="relative w-20 h-20 md:w-24 md:h-24 flex items-center justify-center mb-2">
+                             <svg class="w-full h-full -rotate-90 absolute inset-0" viewBox="0 0 100 100">
+                                <circle cx="50" cy="50" r="46" stroke="#333" stroke-width="1" fill="none" stroke-dasharray="4 4" opacity="0.5" />
+                                <circle cx="50" cy="50" r="40" stroke="#111827" stroke-width="8" fill="none" />
+                                <circle cx="50" cy="50" r="40" stroke="#bc13fe" stroke-width="8" fill="none" stroke-dasharray="251.2" stroke-dashoffset="80" class="gauge-value drop-shadow-[0_0_8px_rgba(188,19,254,0.6)]" stroke-linecap="round" />
+                            </svg>
+                            <i class="fas fa-fingerprint text-cyber-purple text-xl z-10"></i>
+                        </div>
+                        <h3 class="text-lg md:text-xl font-display font-bold text-white">AES-256</h3>
+                        <p class="text-[10px] md:text-xs text-cyber-purple font-mono tracking-wider">ENCRYPTION</p>
+                    </div>
+
+                    <div class="glass-panel p-4 rounded-lg flex flex-col items-center justify-center relative overflow-hidden group hover:border-cyber-amber/50 transition-colors">
+                        <div class="absolute top-2 right-3 text-cyber-amber"><i class="fas fa-microchip"></i></div>
+                         <div class="relative w-20 h-20 md:w-24 md:h-24 flex items-center justify-center mb-2">
+                             <svg class="w-full h-full -rotate-90 absolute inset-0" viewBox="0 0 100 100">
+                                <circle cx="50" cy="50" r="46" stroke="#333" stroke-width="1" fill="none" stroke-dasharray="4 4" opacity="0.5" />
+                                <circle cx="50" cy="50" r="40" stroke="#111827" stroke-width="8" fill="none" />
+                                <circle cx="50" cy="50" r="40" stroke="#ffb300" stroke-width="8" fill="none" stroke-dasharray="251.2" stroke-dashoffset="140" class="gauge-value drop-shadow-[0_0_8px_rgba(255,179,0,0.6)]" stroke-linecap="round" />
+                            </svg>
+                            <i class="fas fa-memory text-cyber-amber text-xl z-10"></i>
+                        </div>
+                        <h3 class="text-lg md:text-xl font-display font-bold text-white">42%</h3>
+                        <p class="text-[10px] md:text-xs text-cyber-amber font-mono tracking-wider">SERVER LOAD</p>
+                    </div>
+
+                </div>
+            </div>
+
+            <div class="lg:col-span-5 h-[400px] glass-panel rounded-lg relative overflow-hidden border border-white/5">
+                <div class="absolute inset-0 bg-cyber-blue/5"></div>
+                <div class="absolute top-4 left-3 z-20">
+                    <span class="text-xs font-mono text-cyber-blue uppercase tracking-widest border-l-2 border-cyber-blue pl-2">Global Nodes</span>
+                </div>
+
+                <div class="w-full h-full relative z-10">
+                    
+                    <svg class="absolute inset-0 w-full h-full pointer-events-none z-0">
+                        <line x1="50%" y1="50%" x2="15%" y2="15%" stroke="#00ff41" stroke-width="3" stroke-opacity="0.6" class="connection-line" />
+                        <line x1="50%" y1="50%" x2="85%" y2="15%" stroke="#bc13fe" stroke-width="3" stroke-opacity="0.6" class="connection-line" style="animation-delay: 0.5s;" />
+                        <line x1="50%" y1="50%" x2="50%" y2="12%" stroke="#00f3ff" stroke-width="3" stroke-opacity="0.6" class="connection-line" style="animation-delay: 0.2s;" />
+                        <line x1="50%" y1="50%" x2="15%" y2="85%" stroke="#ffb300" stroke-width="3" stroke-opacity="0.6" class="connection-line" style="animation-delay: 1.5s;" />
+                        <line x1="50%" y1="50%" x2="85%" y2="85%" stroke="#ff003c" stroke-width="3" stroke-opacity="0.6" class="connection-line" style="animation-delay: 1s;" />
+                        <line x1="50%" y1="50%" x2="50%" y2="88%" stroke="#ffffff" stroke-width="3" stroke-opacity="0.6" class="connection-line" style="animation-delay: 1.2s;" />
+                    </svg>
+
+                    <div class="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 w-20 h-20 bg-gray-900 border-2 border-cyber-blue rounded-full flex items-center justify-center shadow-[0_0_30px_rgba(0,243,255,0.4)] z-20 animate-pulse-slow">
+                        <i class="fas fa-globe-americas text-3xl text-cyber-blue"></i>
+                    </div>
+
+                    <div class="absolute top-[15%] left-[15%] transform -translate-x-1/2 -translate-y-1/2 flex flex-col items-center gap-2 z-10">
+                        <div class="w-12 h-12 rounded-full bg-black border-2 border-cyber-green flex items-center justify-center shadow-[0_0_15px_rgba(0,255,65,0.5)]">
+                            <i class="fas fa-user-astronaut text-cyber-green text-sm"></i>
+                        </div>
+                        <span class="text-[9px] text-cyber-green font-bold tracking-widest bg-black/50 px-1 rounded">ADMIN</span>
+                    </div>
+
+                    <div class="absolute top-[15%] left-[85%] transform -translate-x-1/2 -translate-y-1/2 flex flex-col items-center gap-2 z-10">
+                        <div class="w-12 h-12 rounded-full bg-black border-2 border-cyber-purple flex items-center justify-center shadow-[0_0_15px_rgba(188,19,254,0.5)]">
+                            <i class="fas fa-server text-cyber-purple text-sm"></i>
+                        </div>
+                        <span class="text-[9px] text-cyber-purple font-bold tracking-widest bg-black/50 px-1 rounded">PROXY</span>
+                    </div>
+
+                    <div class="absolute top-[12%] left-[50%] transform -translate-x-1/2 -translate-y-1/2 flex flex-col items-center gap-2 z-10">
+                        <div class="w-10 h-10 rounded-full bg-black border-2 border-cyber-blue flex items-center justify-center shadow-[0_0_15px_rgba(0,243,255,0.5)]">
+                            <i class="fas fa-shield-alt text-cyber-blue text-xs"></i>
+                        </div>
+                        <span class="text-[9px] text-cyber-blue font-bold tracking-widest bg-black/50 px-1 rounded">FWALL</span>
+                    </div>
+
+                    <div class="absolute top-[85%] left-[15%] transform -translate-x-1/2 -translate-y-1/2 flex flex-col items-center gap-2 z-10">
+                        <div class="w-12 h-12 rounded-full bg-black border-2 border-cyber-amber flex items-center justify-center shadow-[0_0_15px_rgba(255,179,0,0.5)]">
+                            <i class="fas fa-database text-cyber-amber text-sm"></i>
+                        </div>
+                        <span class="text-[9px] text-cyber-amber font-bold tracking-widest bg-black/50 px-1 rounded">DATA</span>
+                    </div>
+
+                    <div class="absolute top-[85%] left-[85%] transform -translate-x-1/2 -translate-y-1/2 flex flex-col items-center gap-2 z-10">
+                        <div class="w-12 h-12 rounded-full bg-black border-2 border-cyber-red flex items-center justify-center shadow-[0_0_15px_rgba(255,0,60,0.5)]">
+                            <i class="fas fa-bug text-cyber-red text-sm"></i>
+                        </div>
+                        <span class="text-[9px] text-cyber-red font-bold tracking-widest bg-black/50 px-1 rounded">TRAP</span>
+                    </div>
+
+                     <div class="absolute top-[88%] left-[50%] transform -translate-x-1/2 -translate-y-1/2 flex flex-col items-center gap-2 z-10">
+                        <div class="w-10 h-10 rounded-full bg-black border-2 border-white flex items-center justify-center shadow-[0_0_15px_rgba(255,255,255,0.5)]">
+                            <i class="fas fa-brain text-white text-xs"></i>
+                        </div>
+                        <span class="text-[9px] text-white font-bold tracking-widest bg-black/50 px-1 rounded">AI</span>
+                    </div>
+
+                </div>
+            </div>
+
+        </div>
+
+    </main>
+
+    <footer class="bg-gray-900/80 border-t border-gray-800 backdrop-blur-md z-30 mt-auto">
+        <div class="container mx-auto px-6 py-10">
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-8">
+                
+                <div class="mb-6 md:mb-0">
+                    <div class="flex items-center gap-2 mb-4">
+                        <div class="w-6 h-6 bg-cyber-red rounded-full flex items-center justify-center text-xs font-bold text-black">S</div>
+                        <h4 class="font-display text-xl text-white">SECURE<span class="text-cyber-red">WEB</span></h4>
+                    </div>
+                    <p class="text-sm text-gray-500 leading-relaxed">
+                        Advanced threat intelligence and real-time monitoring for the modern web. Securing assets with military-grade precision.
+                    </p>
+                </div>
+
+                <div>
+                    <h5 class="text-white font-bold mb-4 uppercase text-xs tracking-wider">Platform</h5>
+                    <ul class="space-y-2 text-sm text-gray-400">
+                        <li><a href="#" class="hover:text-cyber-red transition-colors">Dashboard</a></li>
+                        <li><a href="#" class="hover:text-cyber-red transition-colors">API Access</a></li>
+                        <li><a href="#" class="hover:text-cyber-red transition-colors">Integrations</a></li>
+                        <li><a href="#" class="hover:text-cyber-red transition-colors">Documentation</a></li>
+                    </ul>
+                </div>
+
+                <div>
+                    <h5 class="text-white font-bold mb-4 uppercase text-xs tracking-wider">Company</h5>
+                    <ul class="space-y-2 text-sm text-gray-400">
+                        <li><a href="#" class="hover:text-cyber-red transition-colors">About Us</a></li>
+                        <li><a href="#" class="hover:text-cyber-red transition-colors">Careers</a></li>
+                        <li><a href="#" class="hover:text-cyber-red transition-colors">Security Audit</a></li>
+                        <li><a href="#" class="hover:text-cyber-red transition-colors">Contact</a></li>
+                    </ul>
+                </div>
+
+                <div>
+                    <h5 class="text-white font-bold mb-4 uppercase text-xs tracking-wider">Connect</h5>
+                    <div class="flex gap-4">
+                        <a href="#" class="w-10 h-10 rounded-full bg-gray-800 flex items-center justify-center text-gray-400 hover:bg-cyber-red hover:text-white transition-all duration-300">
+                            <i class="fab fa-twitter"></i>
+                        </a>
+                        <a href="#" class="w-10 h-10 rounded-full bg-gray-800 flex items-center justify-center text-gray-400 hover:bg-cyber-blue hover:text-black transition-all duration-300">
+                            <i class="fab fa-linkedin-in"></i>
+                        </a>
+                        <a href="#" class="w-10 h-10 rounded-full bg-gray-800 flex items-center justify-center text-gray-400 hover:bg-cyber-purple hover:text-white transition-all duration-300">
+                            <i class="fab fa-github"></i>
+                        </a>
+                    </div>
+                    <div class="mt-4 text-xs text-gray-600">
+                        &copy; 2025 SecureWeb Inc. All rights reserved.
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const btn = document.getElementById('mobile-menu-btn');
+            const menu = document.getElementById('mobile-menu');
+            const icon = btn.querySelector('i');
+
+            btn.addEventListener('click', () => {
+                menu.classList.toggle('hidden');
+                menu.classList.toggle('flex');
+                
+                // Toggle Icon
+                if (menu.classList.contains('hidden')) {
+                    icon.classList.remove('fa-times');
+                    icon.classList.add('fa-bars');
+                } else {
+                    icon.classList.remove('fa-bars');
+                    icon.classList.add('fa-times');
+                }
+            });
+        });
+    </script>
+
+    <script>
+        const canvas = document.getElementById('matrix-bg');
+        const ctx = canvas.getContext('2d');
+
+        let width = canvas.width = window.innerWidth;
+        let height = canvas.height = window.innerHeight;
+
+        const cols = Math.floor(width / 20) + 1;
+        const ypos = Array(cols).fill(0);
+
+        ctx.fillStyle = '#030305';
+        ctx.fillRect(0, 0, width, height);
+
+        window.addEventListener('resize', () => {
+            width = canvas.width = window.innerWidth;
+            height = canvas.height = window.innerHeight;
+            const newCols = Math.floor(width / 20) + 1;
+            while (ypos.length < newCols) ypos.push(0);
+        });
+
+        function matrix() {
+            ctx.fillStyle = 'rgba(3, 3, 5, 0.05)';
+            ctx.fillRect(0, 0, width, height);
+
+            ctx.fillStyle = '#00ff41';
+            ctx.font = '15pt monospace';
+
+            ypos.forEach((y, ind) => {
+                const text = String.fromCharCode(0x30A0 + Math.random() * 96);
+                const x = ind * 20;
+                ctx.fillText(text, x, y);
+
+                if (y > height && Math.random() > 0.975) ypos[ind] = 0;
+                else ypos[ind] = y + 20;
+            });
+        }
+
+        setInterval(matrix, 50);
+
+        // Dynamic UI Animations
+        document.addEventListener('DOMContentLoaded', () => {
+            // Hex Grid Random Pulse
+            const hexes = document.querySelectorAll('.hex-item');
+            setInterval(() => {
+                const randomHex = hexes[Math.floor(Math.random() * hexes.length)];
+                randomHex.classList.toggle('active');
+            }, 200);
+
+            // Packet Counter
+            const packetCount = document.getElementById('packet-count');
+            let packets = 8492;
+            setInterval(() => {
+                packets += Math.floor(Math.random() * 10);
+                packetCount.innerText = packets.toLocaleString();
+            }, 100);
+
+            // Biometric Scan Simulation
+            const bioBar = document.getElementById('bio-bar');
+            const bioStatus = document.getElementById('bio-status');
+            
+            function simulateScan() {
+                bioBar.style.width = '0%';
+                bioStatus.innerText = 'Scanning...';
+                bioStatus.classList.add('text-cyber-green');
+                bioStatus.classList.remove('text-white');
+                
+                setTimeout(() => {
+                    bioBar.style.width = '100%';
+                }, 100);
+
+                setTimeout(() => {
+                    bioStatus.innerText = 'VERIFIED';
+                    bioStatus.classList.remove('text-cyber-green');
+                    bioStatus.classList.add('text-white');
+                }, 1500);
+            }
+            
+            setInterval(simulateScan, 4000);
+            simulateScan();
+        });
+    </script>
+</body>
+</html>
